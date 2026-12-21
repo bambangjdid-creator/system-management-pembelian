@@ -73,6 +73,55 @@ export default function App() {
   const [editingPr, setEditingPr] = useState<any | null>(null);
   const [previewPr, setPreviewPr] = useState<any | null>(null);
   const [previewPo, setPreviewPo] = useState<any | null>(null);
+  const [prPdfPreviewUrl, setPrPdfPreviewUrl] = useState('');
+  const [poPdfPreviewUrl, setPoPdfPreviewUrl] = useState('');
+  const [grPdfPreviewUrl, setGrPdfPreviewUrl] = useState('');
+
+  useEffect(() => {
+    let objectUrl = '';
+    let cancelled = false;
+    if (!previewPr) { setPrPdfPreviewUrl(''); return; }
+    const id = String(previewPr.id || '').split('/').join('_');
+    apiFetch(`/api/pdf/pr/${encodeURIComponent(id)}.pdf`).then(async response => {
+      if (!response.ok) throw new Error('Dokumen PR tidak dapat dimuat.');
+      const blob = await response.blob();
+      if (cancelled) return;
+      objectUrl = URL.createObjectURL(blob);
+      setPrPdfPreviewUrl(objectUrl);
+    }).catch(() => { if (!cancelled) setPrPdfPreviewUrl(''); });
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [previewPr, apiFetch]);
+
+  useEffect(() => {
+    let objectUrl = '';
+    let cancelled = false;
+    if (!previewPo) { setPoPdfPreviewUrl(''); return; }
+    const id = String(previewPo.poNo || '').split('/').join('_');
+    apiFetch(`/api/pdf/po/${encodeURIComponent(id)}.pdf`).then(async response => {
+      if (!response.ok) throw new Error('Dokumen PO tidak dapat dimuat.');
+      const blob = await response.blob();
+      if (cancelled) return;
+      objectUrl = URL.createObjectURL(blob);
+      setPoPdfPreviewUrl(objectUrl);
+    }).catch(() => { if (!cancelled) setPoPdfPreviewUrl(''); });
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [previewPo, apiFetch]);
+
+  useEffect(() => {
+    let objectUrl = '';
+    let cancelled = false;
+    const link = String(previewPo?.grPdfLink || '');
+    if (!previewPo || !link.includes('/api/pdf/gr/')) { setGrPdfPreviewUrl(''); return; }
+    const endpoint = link.startsWith('http') ? new URL(link).pathname : link.split('?')[0];
+    apiFetch(endpoint).then(async response => {
+      if (!response.ok) throw new Error('Dokumen GR tidak dapat dimuat.');
+      const blob = await response.blob();
+      if (cancelled) return;
+      objectUrl = URL.createObjectURL(blob);
+      setGrPdfPreviewUrl(objectUrl);
+    }).catch(() => { if (!cancelled) setGrPdfPreviewUrl(''); });
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [previewPo, apiFetch]);
   const [searchStatus, setSearchStatus] = useState('');
   const [searchDivision, setSearchDivision] = useState('');
   const [searchSupplierPR, setSearchSupplierPR] = useState('');
@@ -613,7 +662,7 @@ export default function App() {
           setMobileMenuOpen={setMobileMenuOpen}
         />
 
-        <main className="flex-1 p-6 md:p-10 overflow-y-auto">
+        <main className="flex-1 min-w-0 w-full p-4 sm:p-6 md:p-8 lg:p-10 overflow-y-auto">
           <Header
             activeTab={activeTab}
             user={user}
@@ -668,8 +717,8 @@ export default function App() {
           <PdfPreviewModal
             open={Boolean(previewPr)}
             title={`Detail PR: ${previewPr.id}`}
-            previewUrl={`/api/pdf/pr/${String(previewPr.id || '').replace(/\//g, '_')}.pdf?v=${previewPr._cacheBuster}`}
-            originalLink={previewPr.pdfLink || `/api/pdf/pr/${String(previewPr.id || '').replace(/\//g, '_')}.pdf`}
+            previewUrl={prPdfPreviewUrl || 'about:blank'}
+            originalLink={prPdfPreviewUrl || '#'}
             onClose={closePRDetail}
             actions={[
               { label: 'REJECT', className: 'px-6 py-2 bg-red-50 text-red-600 font-bold rounded-xl border border-red-100 hover:bg-red-100 transition-colors', onClick: () => { closePRDetail(); handleAction(previewPr.id, 'REJECT'); } },
@@ -682,8 +731,8 @@ export default function App() {
           <PdfPreviewModal
             open={Boolean(previewPo)}
             title={`Detail PO: ${previewPo.poNo}`}
-            previewUrl={`/api/pdf/po/${String(previewPo.poNo || '').replace(/\//g, '_')}.pdf?v=${previewPo._cacheBuster}`}
-            originalLink={previewPo.pdfLink || `/api/pdf/po/${String(previewPo.poNo || '').replace(/\//g, '_')}.pdf`}
+            previewUrl={poPdfPreviewUrl || 'about:blank'}
+            originalLink={poPdfPreviewUrl || '#'}
             onClose={closePODetail}
             meta={(
               <div className="space-y-1.5 rounded-xl border border-slate-100 bg-slate-50 p-4 text-left text-xs dark:border-slate-800 dark:bg-slate-800/40">
@@ -703,7 +752,7 @@ export default function App() {
                     <p className="flex justify-between"><span className="text-[9px] font-black uppercase tracking-wider text-slate-400">Nomor GR:</span><span className="font-bold text-indigo-600 font-mono">{previewPo.grNo || '-'}</span></p>
                     <p className="flex justify-between"><span className="text-[9px] font-black uppercase tracking-wider text-slate-400">Diterima Oleh:</span><span className="font-bold text-slate-800 dark:text-slate-200">{previewPo.receivedBy || '-'}</span></p>
                     {previewPo.grPdfLink && (
-                      <a href={previewPo.grPdfLink} target="_blank" rel="noreferrer" className="inline-block mt-1 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-[10px] font-bold hover:bg-indigo-700 transition-all">Buka Berita Acara GR (PDF)</a>
+                      <a href={grPdfPreviewUrl || '#'} target="_blank" rel="noreferrer" className="inline-block mt-1 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-[10px] font-bold hover:bg-indigo-700 transition-all">Buka Berita Acara GR (PDF)</a>
                     )}
                   </div>
                 )}

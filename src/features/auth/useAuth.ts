@@ -94,10 +94,19 @@ export function useAuth() {
         }
         Swal.fire({ icon: 'success', title: 'Welcome!', text: `Logged in as ${data.user.displayName || data.user.fullName || data.user.username}`, timer: 1500, showConfirmButton: false });
       } else {
-        Swal.fire('Error', data.message || 'Invalid credentials', 'error');
+        // Do not label an undocumented/API error as bad credentials: that hides deployment/config issues.
+        const serverMessage = String(data.message || data.error || '');
+        const isSheetsPermissionError = res.status === 403 && /permission|izin|access denied/i.test(serverMessage);
+        const message = isSheetsPermissionError
+          ? (googleToken
+              ? 'Google yang terhubung belum mendapat akses ke spreadsheet aplikasi. Pastikan akun Google tersebut dibagikan ke spreadsheet User_Role.'
+              : 'Akses service aplikasi ke Google Sheets ditolak. Klik “Hubungkan Google” di bawah, pilih akun Google yang punya akses ke spreadsheet aplikasi, lalu coba login lagi.')
+          : serverMessage || `Server menolak login (HTTP ${res.status}) tanpa alasan. Periksa deployment/API.`;
+        Swal.fire('Error', message, 'error');
       }
-    } catch {
-      Swal.fire('Error', 'Connection failed', 'error');
+    } catch (error) {
+      console.error('[LOGIN] Request failed:', error);
+      Swal.fire('Error', 'Tidak dapat membaca respons server. Periksa koneksi dan endpoint API, lalu coba lagi.', 'error');
     } finally {
       setIsAuthLoading(false);
     }

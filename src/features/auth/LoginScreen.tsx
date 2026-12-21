@@ -96,7 +96,7 @@ export default function LoginScreen({ isDarkMode, setIsDarkMode, showPassword, s
             {!googleToken ? (
               <button type="button" onClick={handleGoogleLogin} className="w-full bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold py-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-center gap-3 transition-all text-xs">
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-4 h-4" alt="Google" />
-                Hubungkan Google Drive (PDF)
+                Hubungkan Google (akses spreadsheet/login)
               </button>
             ) : (
               <div className="flex items-center justify-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs bg-emerald-50 dark:bg-emerald-950/20 py-3 rounded-xl border border-emerald-100 dark:border-emerald-950/30">

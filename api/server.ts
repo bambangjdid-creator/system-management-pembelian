@@ -1151,6 +1151,10 @@ const SESSION_TTL_SECONDS = Number(process.env.SESSION_TTL_SECONDS || 8 * 60 * 6
 const APP_BASE_URL = (process.env.APP_BASE_URL || "").replace(/\/+$/, "");
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const TELEGRAM_WEBHOOK_URL = process.env.TELEGRAM_WEBHOOK_URL || "";
+const TELEGRAM_WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET || "";
+if (isProduction && TELEGRAM_WEBHOOK_URL && TELEGRAM_BOT_TOKEN && TELEGRAM_WEBHOOK_SECRET.length < 32) {
+  CONFIG_ERROR = CONFIG_ERROR || "TELEGRAM_WEBHOOK_SECRET must be at least 32 characters when Telegram webhook is enabled";
+}
 const GOOGLE_SCRIPT_WEB_APP_URL = process.env.GOOGLE_SCRIPT_WEB_APP_URL || "";
 
 if (!Number.isFinite(SESSION_TTL_SECONDS) || SESSION_TTL_SECONDS < 300) {
@@ -1171,15 +1175,29 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
   .split(",")
   .map(origin => origin.trim())
   .filter(Boolean);
+// Vercel's per-deployment hostname is exact and safe to allow for Preview builds.
+if (process.env.VERCEL_URL) allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
 
 const isAllowedLocalDevOrigin = (origin: string) => !isProduction && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 const isLocalNetworkOrigin = (origin: string) => /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$/.test(origin);
 
+app.use((req, res, next) => {
+  const origin = req.get("Origin");
+  if (origin && !allowedOrigins.includes(origin) && !isAllowedLocalDevOrigin(origin)) {
+    return res.status(403).json({ success: false, message: "Origin not allowed." });
+  }
+  next();
+});
+
 app.use(cors({
-  origin: true,
+  origin(origin, callback) {
+    // Requests without Origin (server-to-server/health checks) do not need CORS headers.
+    if (!origin || allowedOrigins.includes(origin) || isAllowedLocalDevOrigin(origin)) return callback(null, true);
+    return callback(new Error("Origin not allowed by CORS"));
+  },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "X-Session-Token"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Session-Token", "X-Telegram-Bot-Api-Secret-Token"],
   exposedHeaders: ["X-Google-Token-Expired"],
   maxAge: 86400,
 }));
@@ -1191,7 +1209,9 @@ app.use("/api/wms/import/opening", express.json({ limit: "12mb" }));
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "same-origin");
-  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  // Arena serves the live preview inside a cross-origin iframe; SAMEORIGIN makes
+  // the browser render a blank page there. Keep the restriction for normal hosts.
+  if (!req.hostname.endsWith(".e2b.app")) res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   next();
 });
@@ -1216,7 +1236,7 @@ function createRateLimiter(options: { windowMs: number; max: number; label: stri
 }
 
 const apiRateLimiter = createRateLimiter({ windowMs: 60_000, max: 300, label: "api" });
-const loginRateLimiter = createRateLimiter({ windowMs: 15 * 60_000, max: 100, label: "login" });
+const loginRateLimiter = createRateLimiter({ windowMs: 15 * 60_000, max: 10, label: "login" });
 app.use("/api", apiRateLimiter);
 app.use("/api/login", loginRateLimiter);
 
@@ -1625,16 +1645,8 @@ app.get("/api/health", (_req, res) => {
   res.status(CONFIG_ERROR ? 500 : 200).json({
     success: !CONFIG_ERROR,
     status: CONFIG_ERROR ? "config_error" : "ok",
-    message: CONFIG_ERROR || "API berjalan normal.",
-    checks: {
-      spreadsheetId: Boolean(SPREADSHEET_ID),
-      driveFolder: Boolean(GOOGLE_DRIVE_FOLDER_ID),
-      templatePr: Boolean(TEMPLATE_PR_ID),
-      templatePo: Boolean(TEMPLATE_PO_ID),
-      sessionSecret: Boolean(SESSION_SECRET),
-      templateGr: Boolean(TEMPLATE_GR_ID),
-      driveGrFolder: Boolean(GOOGLE_DRIVE_GR_FOLDER_ID),
-    },
+    message: CONFIG_ERROR ? "Konfigurasi server belum lengkap." : "API berjalan normal.",
+    // Keep public health output intentionally coarse; configuration details belong in private logs.
   });
 });
 
@@ -1644,10 +1656,10 @@ app.use("/api", (req, res, next) => {
     return res.status(500).json({
       success: false,
       status: "config_error",
-      message: `Konfigurasi server belum lengkap: ${CONFIG_ERROR}. Periksa Environment Variables di Vercel lalu redeploy.`,
+      message: "Konfigurasi server belum lengkap. Hubungi administrator aplikasi.",
     });
   }
-  if (req.path === "/login" || req.path.startsWith("/pdf/") || req.path === "/telegram/webhook" || req.path === "/telegram/setup-webhook") return next();
+  if (req.path === "/login" || req.path === "/telegram/webhook") return next();
   return requireSession(req, res, next);
 });
 
@@ -2882,8 +2894,8 @@ async function sendWhatsApp(
 
   let gatewayResponseStr = "";
   try {
-    console.log(`[WHATSAPP] Sending message to ${cleanedTarget} using token (length: ${token.length}, is_placeholder: ${isFromExample})...`);
-    console.log(`[WHATSAPP] Message Preview: ${message.slice(0, 100)}...`);
+    console.log(`[WHATSAPP] Sending notification (token configured: ${Boolean(token)}, placeholder: ${isFromExample}).`);
+    // Never log message contents; notifications can contain commercially sensitive data.
     
     const response = await fetch("https://api.fonnte.com/send", {
       method: "POST",
@@ -2897,7 +2909,7 @@ async function sendWhatsApp(
     });
 
     gatewayResponseStr = await response.text();
-    console.log(`[WHATSAPP] Gateway response for ${cleanedTarget} (Status Code: ${response.status}):`, gatewayResponseStr);
+    console.log(`[WHATSAPP] Gateway returned status ${response.status}.`);
     
     let isSuccess = false;
     try {
@@ -3149,7 +3161,7 @@ async function processTelegramUpdate(update: any) {
   if (update.message) {
     const chat = update.message.chat;
     const from = update.message.from;
-    console.log(`[TELEGRAM] DITERIMA PESAN DARI CHAT ID: ${chat.id} (@${from?.username || "tidak_ada_username"}) | Teks: "${update.message.text}"`);
+    console.log("[TELEGRAM] Update received.");
     return;
   }
 
@@ -3321,10 +3333,14 @@ async function setupTelegram() {
     return;
   }
 
+  if (TELEGRAM_WEBHOOK_SECRET.length < 32) {
+    console.error("[TELEGRAM] Webhook setup skipped: TELEGRAM_WEBHOOK_SECRET must be at least 32 characters.");
+    return;
+  }
   try {
     const targetUrl = `${TELEGRAM_WEBHOOK_URL}/api/telegram/webhook`;
-    console.log(`[TELEGRAM] Registering webhook to: ${targetUrl}`);
-    const response = await sendTelegramRequest("setWebhook", { url: targetUrl });
+    console.log("[TELEGRAM] Registering webhook.");
+    const response = await sendTelegramRequest("setWebhook", { url: targetUrl, secret_token: TELEGRAM_WEBHOOK_SECRET });
     if (response && response.ok) {
       console.log(`[TELEGRAM] Webhook registered successfully.`);
     } else {
@@ -3540,10 +3556,13 @@ app.post("/api/login", async (req, res) => {
     return res.status(400).json({ success: false, message: "Username dan password wajib diisi." });
   }
 
-  console.log(`[LOGIN] Attempt: ${inputUser}`);
+  console.log("[LOGIN] Authentication attempt.");
   
   try {
-    const auth = getAuthClient(); // Always use Service Account for login master list
+    // For immediate recovery when the service account lacks sheet access, accept the
+    // already-consented Google OAuth token from the login screen. The user must have
+    // permission to view this spreadsheet; otherwise fall back to the service account.
+    const auth = getAuthFromRequest(req);
     const sheets = getSheets(auth);
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
@@ -6334,7 +6353,8 @@ app.delete("/api/admin/users/:index", async (req, res) => {
    try {
      const auth = getAuthFromRequest(req);
      const sheets = getSheets(auth);
-     const index = parseInt(req.params.index);
+     const index = Number(req.params.index);
+     if (!Number.isSafeInteger(index) || index < 2) return res.status(400).json({ success: false, message: "Invalid row index." });
      await sheets.spreadsheets.batchUpdate({
        spreadsheetId: SPREADSHEET_ID,
        requestBody: {
@@ -6351,7 +6371,8 @@ app.put("/api/admin/users/:index", async (req, res) => {
   try {
     const auth = getAuthFromRequest(req);
     const sheets = getSheets(auth);
-    const index = parseInt(req.params.index);
+    const index = Number(req.params.index);
+    if (!Number.isSafeInteger(index) || index < 2) return res.status(400).json({ success: false, message: "Invalid row index." });
     const { username, password, fullName, division, divCode, wa, role, access, telegramChatId } = req.body;
     const currentRowRes = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
@@ -6374,13 +6395,17 @@ app.put("/api/admin/users/:index", async (req, res) => {
 
 // 1.5. Telegram Bot Webhook & Setup
 app.post("/api/telegram/webhook", async (req, res) => {
+  const suppliedSecret = req.header("X-Telegram-Bot-Api-Secret-Token") || "";
+  if (!TELEGRAM_WEBHOOK_SECRET || suppliedSecret !== TELEGRAM_WEBHOOK_SECRET) {
+    return res.sendStatus(401);
+  }
   res.sendStatus(200);
   processTelegramUpdate(req.body).catch(err =>
     console.error("[TELEGRAM] Webhook callback processing error:", err.message)
   );
 });
 
-app.get("/api/telegram/setup-webhook", async (req, res) => {
+app.post("/api/telegram/setup-webhook", requireAdmin, async (req, res) => {
   try {
     if (!TELEGRAM_BOT_TOKEN) {
       return res.status(400).json({ success: false, message: "TELEGRAM_BOT_TOKEN is not configured in environment variables." });
@@ -6401,8 +6426,11 @@ app.get("/api/telegram/setup-webhook", async (req, res) => {
       targetUrl = targetUrl.replace("http://", "https://");
     }
 
-    console.log(`[TELEGRAM] Registering webhook URL: ${targetUrl}`);
-    const response = await sendTelegramRequest("setWebhook", { url: targetUrl });
+    if (TELEGRAM_WEBHOOK_SECRET.length < 32) {
+      return res.status(503).json({ success: false, message: "TELEGRAM_WEBHOOK_SECRET minimal 32 karakter wajib diatur." });
+    }
+    console.log("[TELEGRAM] Registering webhook.");
+    const response = await sendTelegramRequest("setWebhook", { url: targetUrl, secret_token: TELEGRAM_WEBHOOK_SECRET });
     if (response && response.ok) {
       return res.json({ success: true, message: `Webhook registered successfully to: ${targetUrl}`, details: response });
     } else {
@@ -6510,7 +6538,8 @@ app.put("/api/admin/stock/:index", async (req, res) => {
   try {
     const auth = getAuthFromRequest(req);
     const sheets = getSheets(auth);
-    const index = parseInt(req.params.index);
+    const index = Number(req.params.index);
+    if (!Number.isSafeInteger(index) || index < 2) return res.status(400).json({ success: false, message: "Invalid row index." });
     await sheets.spreadsheets.values.update({
       spreadsheetId: SPREADSHEET_ID,
       range: `Master_Stock!A${index}:E${index}`,
@@ -6527,7 +6556,8 @@ app.delete("/api/admin/stock/:index", async (req, res) => {
   try {
     const auth = getAuthFromRequest(req);
     const sheets = getSheets(auth);
-    const index = parseInt(req.params.index);
+    const index = Number(req.params.index);
+    if (!Number.isSafeInteger(index) || index < 2) return res.status(400).json({ success: false, message: "Invalid row index." });
     await sheets.spreadsheets.batchUpdate({
       spreadsheetId: SPREADSHEET_ID,
       requestBody: {
@@ -6551,6 +6581,9 @@ async function getSheetId(title: string, auth: any) {
 app.get("/api/pdf/pr/:id", async (req, res) => {
   let fileName = req.params.id;
   if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
+  if (!/^[A-Za-z0-9._-]{1,180}\.pdf$/i.test(fileName) || fileName.includes('..')) {
+    return res.status(400).send('Invalid document identifier');
+  }
   
   const filePath = path.join(PDF_DIR, fileName);
   console.log(`[PDF-PR] Request for ${fileName}. Searching in ${PDF_DIR}`);
@@ -6560,9 +6593,8 @@ app.get("/api/pdf/pr/:id", async (req, res) => {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Length', stats.size);
     res.setHeader('Content-Disposition', 'inline; filename="' + fileName + '"');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' *;");
-    res.removeHeader('X-Frame-Options');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self';");
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     
     console.log(`[PDF-PR] Serving local ${fileName} (${stats.size} bytes)`);
     return fs.createReadStream(filePath).pipe(res);
@@ -6593,9 +6625,8 @@ app.get("/api/pdf/pr/:id", async (req, res) => {
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', 'inline; filename="' + fileName + '"');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Content-Security-Policy', "frame-ancestors 'self' *;");
-      res.removeHeader('X-Frame-Options');
+      res.setHeader('Content-Security-Policy', "frame-ancestors 'self';");
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
 
       // pipe to response and also save locally for future requests
       const localStream = fs.createWriteStream(filePath);
@@ -6614,6 +6645,9 @@ app.get("/api/pdf/pr/:id", async (req, res) => {
 app.get("/api/pdf/po/:id", async (req, res) => {
   let fileName = req.params.id;
   if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
+  if (!/^[A-Za-z0-9._-]{1,180}\.pdf$/i.test(fileName) || fileName.includes('..')) {
+    return res.status(400).send('Invalid document identifier');
+  }
   
   const filePath = path.join(PO_PDF_DIR, fileName);
   console.log(`[PDF-PO] Request for ${fileName}. Searching in ${PO_PDF_DIR}`);
@@ -6623,9 +6657,8 @@ app.get("/api/pdf/po/:id", async (req, res) => {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Length', stats.size);
     res.setHeader('Content-Disposition', 'inline; filename="' + fileName + '"');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' *;");
-    res.removeHeader('X-Frame-Options');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self';");
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     
     console.log(`[PDF-PO] Serving local ${fileName} (${stats.size} bytes)`);
     return fs.createReadStream(filePath).pipe(res);
@@ -6656,9 +6689,8 @@ app.get("/api/pdf/po/:id", async (req, res) => {
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', 'inline; filename="' + fileName + '"');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Content-Security-Policy', "frame-ancestors 'self' *;");
-      res.removeHeader('X-Frame-Options');
+      res.setHeader('Content-Security-Policy', "frame-ancestors 'self';");
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
 
       // pipe to response and also save locally for future requests
       const localStream = fs.createWriteStream(filePath);
@@ -6677,6 +6709,9 @@ app.get("/api/pdf/po/:id", async (req, res) => {
 app.get("/api/pdf/gr/:id", async (req, res) => {
   let fileName = req.params.id;
   if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
+  if (!/^[A-Za-z0-9._-]{1,180}\.pdf$/i.test(fileName) || fileName.includes('..')) {
+    return res.status(400).send('Invalid document identifier');
+  }
 
   const filePath = path.join(GR_PDF_DIR, fileName);
   console.log(`[PDF-GR] Request for ${fileName}. Searching in ${GR_PDF_DIR}`);
@@ -6686,9 +6721,8 @@ app.get("/api/pdf/gr/:id", async (req, res) => {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Length', stats.size);
     res.setHeader('Content-Disposition', 'inline; filename="' + fileName + '"');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' *;");
-    res.removeHeader('X-Frame-Options');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self';");
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
 
     console.log(`[PDF-GR] Serving local ${fileName} (${stats.size} bytes)`);
     return fs.createReadStream(filePath).pipe(res);
@@ -6718,9 +6752,8 @@ app.get("/api/pdf/gr/:id", async (req, res) => {
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', 'inline; filename="' + fileName + '"');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Content-Security-Policy', "frame-ancestors 'self' *;");
-      res.removeHeader('X-Frame-Options');
+      res.setHeader('Content-Security-Policy', "frame-ancestors 'self';");
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
 
       const localStream = fs.createWriteStream(filePath);
       driveStream.data.pipe(localStream);
