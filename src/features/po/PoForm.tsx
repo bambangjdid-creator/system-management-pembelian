@@ -57,7 +57,7 @@ export default function PoForm() {
   return (
     <>
 {activeTab === 'po-form' && (
-  <motion.div key="poform" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl max-w-3xl mx-auto">
+  <motion.div key="poform" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel-strong glass-card-hover mx-auto w-full max-w-3xl rounded-3xl p-4 shadow-xl sm:p-6 lg:p-8">
       <div className="mb-8 flex justify-between items-start pb-6 border-b border-slate-100">
           <div>
               <div className="flex items-center gap-2 mb-1">

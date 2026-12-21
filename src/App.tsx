@@ -641,7 +641,7 @@ export default function App() {
 
   return (
     <AppContext.Provider value={appCtx}>
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex transition-colors duration-300">
+      <div className="app-shell min-h-screen text-slate-800 dark:text-slate-100 flex">
         <Sidebar
           user={user}
           activeTab={activeTab}

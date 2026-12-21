@@ -17,24 +17,29 @@ type LoginScreenProps = {
 
 export default function LoginScreen({ isDarkMode, setIsDarkMode, showPassword, setShowPassword, loginData, setLoginData, handleLogin, handleGoogleLogin, googleToken, isLoading }: LoginScreenProps) {
   return (
-    <div className={`min-h-screen ${isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-800'} flex items-center justify-center p-4 transition-colors duration-300 relative`}>
+    <div className={`app-shell relative flex min-h-screen items-center justify-center overflow-hidden p-4 transition-colors duration-300 ${isDarkMode ? 'text-slate-100' : 'text-slate-800'}`}>
+      <div className="pointer-events-none absolute -left-28 top-1/4 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-1/4 h-80 w-80 rounded-full bg-purple-500/12 blur-3xl" />
       <div className="absolute top-6 right-6">
         <button
           type="button"
           onClick={() => setIsDarkMode(!isDarkMode)}
-          className="p-3 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 rounded-xl border border-slate-200 dark:border-slate-800 shadow-md hover:bg-slate-50 dark:hover:bg-slate-800 transition active:scale-95"
+          className="relative h-10 w-[72px] rounded-full border border-cyan-300/40 bg-gradient-to-r from-cyan-100/80 via-purple-100/70 to-amber-100/70 p-1 shadow-[0_0_18px_rgba(6,182,212,0.16)] transition-all hover:shadow-[0_0_24px_rgba(168,85,247,0.28)] dark:border-cyan-800/60 dark:from-cyan-950/70 dark:via-purple-950/60 dark:to-amber-950/40"
+          aria-pressed={isDarkMode}
           title="Ubah Tema"
         >
-          {isDarkMode ? <Sun className="w-5 h-5 text-amber-400 font-extrabold animate-pulse" /> : <Moon className="w-5 h-5 text-indigo-650" />}
+          <span className={`flex h-7 w-7 items-center justify-center rounded-full bg-white text-amber-500 shadow-md transition-transform duration-300 dark:bg-slate-800 ${isDarkMode ? 'translate-x-8 text-cyan-300' : 'translate-x-0'}`}>
+            {isDarkMode ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </span>
         </button>
       </div>
 
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-800/80 flex flex-col md:flex-row transition-colors duration-300"
+        className="glass-panel-strong relative z-10 flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl shadow-[0_24px_90px_-38px_rgba(6,182,212,0.45)] transition-colors duration-300 md:flex-row"
       >
-        <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-800 p-12 text-white flex-col justify-between relative overflow-hidden">
+        <div className="relative hidden overflow-hidden bg-gradient-to-br from-cyan-700 via-cyan-700 to-purple-900 p-12 text-white md:flex md:w-1/2 md:flex-col md:justify-between">
           <div className="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-blue-500/20 blur-xl pointer-events-none" />
           <div className="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-indigo-500/20 blur-xl pointer-events-none" />
           <div className="absolute right-4 bottom-4 w-48 h-48 rounded-full bg-blue-400/20 blur-md pointer-events-none" />
@@ -52,7 +57,7 @@ export default function LoginScreen({ isDarkMode, setIsDarkMode, showPassword, s
           </div>
         </div>
 
-        <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center bg-white dark:bg-slate-900 transition-colors duration-300">
+        <div className="w-full bg-white/70 p-8 backdrop-blur-2xl transition-colors duration-300 dark:bg-slate-900/65 md:flex md:w-1/2 md:flex-col md:justify-center md:p-12">
           <div className="flex flex-col items-center text-center">
             <div className="w-20 h-20 mb-3 flex items-center justify-center p-1.5 rounded-2xl bg-white border border-slate-100 dark:border-slate-800 shadow-md">
               <div className="w-full h-full rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-xl">SAU</div>

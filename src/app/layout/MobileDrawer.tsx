@@ -40,10 +40,10 @@ export default function MobileDrawer({ user, activeTab, setActiveTab, canSee, go
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-            className="fixed inset-y-0 left-0 w-64 bg-white dark:bg-slate-900 z-50 flex flex-col p-6 shadow-2xl md:hidden text-left transition-colors duration-300 border-r border-slate-100 dark:border-slate-800"
+            className="glass-panel-strong fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-y-0 border-l-0 border-r border-cyan-100/70 p-6 text-left shadow-2xl transition-colors duration-300 dark:border-cyan-900/50 md:hidden"
           >
             <div className="flex items-center justify-between mb-10 px-2 font-bold text-slate-900 dark:text-slate-100">
-              <span className="flex items-center gap-3"><ShoppingBag className="w-6 h-6 text-blue-600" /> Sist. Pembelian</span>
+              <span className="flex items-center gap-3"><ShoppingBag className="neon-icon-cyan h-6 w-6 text-cyan-500" /> <span className="gradient-heading">Sist. Pembelian</span></span>
               <button onClick={() => setMobileMenuOpen(false)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition">
                 <X className="w-5 h-5" />
               </button>

@@ -15,10 +15,10 @@ type SidebarProps = {
 
 export default function Sidebar({ user, activeTab, setActiveTab, canSee, googleToken, handleGoogleLogin }: SidebarProps) {
   return (
-    <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 hidden md:flex flex-col p-6 shrink-0 transition-colors duration-300">
+    <aside className="glass-panel-strong sticky top-0 h-screen w-64 border-y-0 border-l-0 border-r border-cyan-100/70 p-5 hidden md:flex flex-col shrink-0 transition-colors duration-300 dark:border-cyan-900/40">
       <div className="flex items-center gap-3 mb-10 px-2 font-black text-slate-900 dark:text-slate-100">
-        <ShoppingBag className="w-6 h-6 text-blue-600" />
-        <span className="tracking-tight">Sist. Pembelian</span>
+        <ShoppingBag className="w-6 h-6 text-cyan-500 neon-icon-cyan animate-float" />
+        <span className="gradient-heading tracking-tight">Sist. Pembelian</span>
       </div>
       <nav className="flex-1 space-y-2">
         {canSee('DASHBOARD') && <SidebarItem icon={LayoutDashboard} label="Dashboard" active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />}
