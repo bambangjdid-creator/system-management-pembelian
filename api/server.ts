@@ -1209,9 +1209,10 @@ app.use("/api/wms/import/opening", express.json({ limit: "12mb" }));
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "same-origin");
-  // Arena serves the live preview inside a cross-origin iframe; SAMEORIGIN makes
-  // the browser render a blank page there. Keep the restriction for normal hosts.
-  if (!req.hostname.endsWith(".e2b.app")) res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  // The Arena preview UI is embedded cross-origin, so do not send SAMEORIGIN
+  // on browser-facing pages/assets. Keep clickjacking protection on API routes.
+  if (req.path.startsWith("/api/")) res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  else res.removeHeader("X-Frame-Options");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   next();
 });
@@ -6771,8 +6772,9 @@ app.get("/api/pdf/gr/:id", async (req, res) => {
 async function startServer() {
   const distPath = path.join(process.cwd(), "dist");
   const distIndexExists = fs.existsSync(path.join(distPath, "index.html"));
+  const isProductionRuntime = process.env.NODE_ENV === "production" || process.env.VERCEL === "1";
 
-  if (distIndexExists) {
+  if (distIndexExists && isProductionRuntime) {
     // Production mode: serve pre-built static files from dist/
     console.log("[SERVER] Mode: PRODUCTION (serving static files from dist/)");
     app.use(express.static(distPath, { maxAge: "1h" }));
@@ -6782,7 +6784,7 @@ async function startServer() {
     console.log("[SERVER] Mode: DEVELOPMENT (using Vite dev server)");
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
-      server: { middlewareMode: true, host: true },
+      server: { middlewareMode: true, host: true, allowedHosts: [".e2b.app", ".arena.site"] },
       appType: "spa",
     });
     app.use(vite.middlewares);
