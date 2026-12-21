@@ -95,21 +95,20 @@ export default function PrForm() {
               </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(150px,0.8fr)_minmax(150px,0.8fr)_minmax(360px,2fr)] lg:items-stretch">
               <div>
-                <label className="block text-[10px] font-black text-slate-400 mb-1 uppercase tracking-wider">Qty Requested</label>
+                <label className="mb-1 block text-[10px] font-black uppercase tracking-wider text-slate-400">Qty Requested</label>
                 <div className="relative">
-                  <input type="number" className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white" value={item.qty} onChange={e => updateItem(index, 'qty', e.target.value)} required />
+                  <input type="number" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pr-14 text-sm focus:border-cyan-500 focus:outline-none focus:ring-4 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" value={item.qty} onChange={e => updateItem(index, 'qty', e.target.value)} required />
                   <span className="absolute right-4 top-3 text-xs font-bold text-slate-400">{item.unit}</span>
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-black text-slate-400 mb-1 uppercase tracking-wider">Stock Onhand</label>
-                <input type="number" className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white" value={item.stockOnhand} onChange={e => updateItem(index, 'stockOnhand', e.target.value)} required />
+                <label className="mb-1 block text-[10px] font-black uppercase tracking-wider text-slate-400">Stock Onhand</label>
+                <input type="number" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-cyan-500 focus:outline-none focus:ring-4 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" value={item.stockOnhand} onChange={e => updateItem(index, 'stockOnhand', e.target.value)} required />
               </div>
-            </div>
 
-            <div className="bg-white p-4 rounded-xl border border-slate-100 mb-4">
+            <div className="min-w-0 rounded-xl border border-cyan-100/80 bg-white/80 p-4 dark:border-slate-700 dark:bg-slate-900/60">
               <div className="flex justify-between items-center mb-3">
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sales History (B1-B3)</label>
                 <div className="text-right">
@@ -128,6 +127,7 @@ export default function PrForm() {
                    Estimasi stock untuk penjualan {Math.round(calculateEstimasi(item))} hari
                  </p>
               </div>
+            </div>
             </div>
           </div>
         ))}
