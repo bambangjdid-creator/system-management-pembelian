@@ -108,21 +108,21 @@ export default function PrForm() {
                 <input type="number" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-cyan-500 focus:outline-none focus:ring-4 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" value={item.stockOnhand} onChange={e => updateItem(index, 'stockOnhand', e.target.value)} required />
               </div>
 
-            <div className="min-w-0 rounded-xl border border-cyan-100/80 bg-white/80 p-3 dark:border-slate-700 dark:bg-slate-900/60">
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Sales History (B1-B3)</label>
-                <div className="flex items-center gap-2 text-right">
+            <div className="min-w-0">
+              <div className="mb-1 flex min-h-[14px] items-center justify-between gap-2">
+                <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Sales History (B1-B3)</label>
+                <div className="flex items-center gap-1.5 text-right">
                   <span className="text-[9px] font-bold uppercase text-slate-400">Avg</span>
                   <span className="text-xs font-black text-indigo-600 dark:text-indigo-300">{calculateAvg(item).toFixed(1)}</span>
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(190px,1.35fr)] xl:items-center">
-                <input type="number" aria-label="Sales history B1" placeholder="B1" className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" value={item.b1} onChange={e => updateItem(index, 'b1', e.target.value)} />
-                <input type="number" aria-label="Sales history B2" placeholder="B2" className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" value={item.b2} onChange={e => updateItem(index, 'b2', e.target.value)} />
-                <input type="number" aria-label="Sales history B3" placeholder="B3" className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" value={item.b3} onChange={e => updateItem(index, 'b3', e.target.value)} />
-                <div className="flex min-h-10 items-center gap-2 rounded-lg border border-purple-200/70 bg-purple-50/70 px-3 py-2 dark:border-purple-900/60 dark:bg-purple-950/25">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(128px,1.15fr)] lg:items-center">
+                <input type="number" aria-label="Sales history B1" placeholder="B1" className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100" value={item.b1} onChange={e => updateItem(index, 'b1', e.target.value)} />
+                <input type="number" aria-label="Sales history B2" placeholder="B2" className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100" value={item.b2} onChange={e => updateItem(index, 'b2', e.target.value)} />
+                <input type="number" aria-label="Sales history B3" placeholder="B3" className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100" value={item.b3} onChange={e => updateItem(index, 'b3', e.target.value)} />
+                <div className="col-span-full mt-1 flex min-w-0 items-center gap-3 border-t border-cyan-100/70 pt-2 dark:border-slate-700/70">
                   <span className="shrink-0 text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Estimasi</span>
-                  <span className="text-xs font-bold leading-snug text-indigo-700 dark:text-purple-200">{Math.round(calculateEstimasi(item))} hari</span>
+                  <span className="text-xs font-bold leading-snug text-indigo-700 dark:text-purple-200">Estimasi stock untuk penjualan {Math.round(calculateEstimasi(item))} hari</span>
                 </div>
               </div>
             </div>
