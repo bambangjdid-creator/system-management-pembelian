@@ -86,8 +86,8 @@ export default function Dashboard() {
     <>
 {activeTab === 'dashboard' && canSee('DASHBOARD') && (
   statsLoading && !stats ? (
-    <div className="space-y-8 animate-pulse text-left">
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+    <div className="animate-pulse space-y-8 text-left">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         {[...Array(6)].map((_, i) => (
           <div key={i} className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm h-28 flex flex-col justify-between">
             <div className="h-2.5 bg-slate-200 rounded w-1/2"></div>
@@ -107,7 +107,7 @@ export default function Dashboard() {
       </div>
     </div>
   ) : !stats ? (
-    <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200 space-y-4 max-w-md mx-auto">
+    <div className="glass-panel-strong mx-auto max-w-md space-y-4 rounded-3xl border-dashed py-20 text-center">
       <p className="text-slate-500 font-bold">Failed to load Dashboard statistics</p>
       <p className="text-xs text-slate-400">Database took too long to respond or returned an empty payload.</p>
       <button type="button" onClick={fetchStats} className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl shadow-md font-bold text-xs hover:bg-indigo-700 transition">
@@ -115,8 +115,8 @@ export default function Dashboard() {
       </button>
     </div>
   ) : (
-    <motion.div key="db" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+    <motion.div key="db" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="animate-fade-up space-y-8">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <StatCard title="Total PR" value={stats.totalPR} icon={FileText} color="bg-indigo-500" />
         <StatCard title="Wait Manager" value={stats.waitingManager} icon={Clock} color="bg-amber-500" />
         <StatCard title="Wait Direktur" value={stats.waitingDirector} icon={Clock} color="bg-orange-500" />
@@ -127,8 +127,8 @@ export default function Dashboard() {
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-            <h3 className="font-bold mb-6 text-slate-800">Monthly Procurement Volume</h3>
+          <div className="glass-panel glass-card-hover rounded-3xl p-6 sm:p-8">
+            <h3 className="gradient-heading mb-6 font-extrabold">Monthly Procurement Volume</h3>
             <div className="h-64">
               {stats?.chartData?.labels && stats?.chartData?.labels.length > 0 ? (
                 <Chart 
@@ -160,8 +160,8 @@ export default function Dashboard() {
                           weight: 'bold',
                           size: 10
                         },
-                        color: 'rgb(79, 70, 229)',
-                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        color: 'rgb(126, 34, 206)',
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
                         borderRadius: 4,
                         padding: 4
                       }
@@ -203,16 +203,16 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm text-left">
-            <h4 className="font-bold text-slate-800 mb-4 uppercase text-xs tracking-widest">Top 10 Requested Items</h4>
+          <div className="glass-panel glass-card-hover rounded-3xl p-5 text-left sm:p-6">
+            <h4 className="mb-4 text-xs font-extrabold uppercase tracking-widest text-slate-700 dark:text-slate-200">Top 10 Requested Items</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {stats.topItems?.map((item, i) => (
-                <div key={i} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-indigo-100 transition-colors">
+                <div key={i} className="flex items-center justify-between p-4 rounded-2xl border border-cyan-100/60 bg-white/45 transition-colors hover:border-cyan-300 dark:border-slate-700/70 dark:bg-slate-800/35 dark:hover:border-cyan-800">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800 truncate">{item.name}</p>
                     <p className="text-[9px] text-slate-400 font-bold uppercase block text-left">Qty: {item.totalQty || 0}</p>
                   </div>
-                  <span className="text-[10px] font-black bg-white border border-slate-200 text-indigo-600 px-2 py-1 rounded-lg shrink-0 shadow-sm">{item.count} PRs</span>
+                  <span className="neon-badge shrink-0 rounded-lg px-2 py-1 text-[10px] font-black text-purple-700 dark:text-purple-200">{item.count} PRs</span>
                 </div>
               ))}
             </div>
@@ -220,40 +220,40 @@ export default function Dashboard() {
         </div>
         
         <div className="space-y-6 text-left">
-          <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-            <h4 className="font-bold text-slate-800 mb-4 uppercase text-xs tracking-widest">Top Suppliers</h4>
+          <div className="glass-panel glass-card-hover rounded-3xl p-5 sm:p-6">
+            <h4 className="mb-4 text-xs font-extrabold uppercase tracking-widest text-slate-700 dark:text-slate-200">Top Suppliers</h4>
             <div className="space-y-3">
               {stats.topSuppliers?.map((s, i) => (
-                <div key={i} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div key={i} className="flex items-center justify-between p-4 rounded-2xl border border-cyan-100/60 bg-white/45 dark:border-slate-700/70 dark:bg-slate-800/35">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800 truncate">{s.name}</p>
                     <p className="text-[9px] text-slate-400 font-bold uppercase block text-left">Total Qty: {s.totalQty || 0}</p>
                   </div>
-                  <span className="text-[10px] font-black bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg border border-indigo-100 shadow-sm shrink-0">{s.count} PRs</span>
+                  <span className="neon-badge shrink-0 rounded-lg px-2 py-1 text-[10px] font-black text-purple-700 dark:text-purple-200">{s.count} PRs</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-            <h4 className="font-bold text-slate-800 mb-4 uppercase text-xs tracking-widest">Top Divisions</h4>
+          <div className="glass-panel glass-card-hover rounded-3xl p-5 sm:p-6">
+            <h4 className="mb-4 text-xs font-extrabold uppercase tracking-widest text-slate-700 dark:text-slate-200">Top Divisions</h4>
             <div className="space-y-3">
               {stats.topDivisions?.map((d, i) => (
-                <div key={i} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div key={i} className="flex items-center justify-between p-4 rounded-2xl border border-cyan-100/60 bg-white/45 dark:border-slate-700/70 dark:bg-slate-800/35">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800 truncate">{d.name}</p>
                     <p className="text-[9px] text-slate-400 font-bold uppercase block text-left">Total Qty: {d.totalQty || 0}</p>
                   </div>
-                  <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg border border-emerald-100 shadow-sm shrink-0">{d.count} PRs</span>
+                  <span className="neon-badge shrink-0 rounded-lg px-2 py-1 text-[10px] font-black text-cyan-700 dark:text-cyan-200">{d.count} PRs</span>
                 </div>
               ))}
             </div>
           </div>
           
-          <div className="bg-indigo-600 p-6 rounded-3xl shadow-lg shadow-indigo-100 text-white">
+          <div className="animate-glow-pulse relative overflow-hidden rounded-3xl border border-cyan-300/30 bg-gradient-to-br from-cyan-600 via-cyan-700 to-purple-800 p-6 text-white shadow-[0_18px_45px_-24px_rgba(6,182,212,0.7)]">
             <h4 className="font-bold mb-2">Need Help?</h4>
             <p className="text-xs text-indigo-100 mb-4 opacity-80 leading-relaxed">Contact your IT division for issues regarding the procurement system access or bug reports.</p>
-            <button className="w-full py-3 bg-white text-indigo-600 rounded-xl font-bold text-sm shadow-sm hover:bg-slate-50 transition">Contact Support</button>
+            <button className="w-full rounded-xl border border-white/30 bg-white/90 py-3 text-sm font-bold text-cyan-800 shadow-sm transition hover:bg-white">Contact Support</button>
           </div>
         </div>
       </div>
