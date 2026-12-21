@@ -1,4 +1,5 @@
 import React from 'react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { LogOut, Menu, Moon, Sun } from '../../icons';
 import type { AppUser } from '../../lib/types';
 
@@ -8,10 +9,12 @@ type HeaderProps = {
   isDarkMode: boolean;
   setIsDarkMode: (value: boolean) => void;
   setMobileMenuOpen: (open: boolean) => void;
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
   handleLogout: () => void;
 };
 
-export default function Header({ activeTab, user, isDarkMode, setIsDarkMode, setMobileMenuOpen, handleLogout }: HeaderProps) {
+export default function Header({ activeTab, user, isDarkMode, setIsDarkMode, setMobileMenuOpen, sidebarOpen, setSidebarOpen, handleLogout }: HeaderProps) {
   const displayName = user.displayName || user.fullName || user.username || 'User';
 
   return (
@@ -21,8 +24,18 @@ export default function Header({ activeTab, user, isDarkMode, setIsDarkMode, set
           onClick={() => setMobileMenuOpen(true)}
           className="glass-panel rounded-xl p-2.5 text-slate-600 shadow-sm transition hover:border-cyan-400 hover:text-cyan-600 md:hidden dark:text-slate-300"
           aria-label="Open Menu"
+          title="Buka menu"
         >
           <Menu className="w-5 h-5" />
+        </button>
+        <button
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          className="glass-panel hidden rounded-xl p-2.5 text-slate-600 shadow-sm transition hover:border-cyan-400 hover:text-cyan-600 md:inline-flex dark:text-slate-300"
+          aria-label={sidebarOpen ? 'Tutup menu utama' : 'Buka menu utama'}
+          aria-expanded={sidebarOpen}
+          title={sidebarOpen ? 'Tutup menu utama' : 'Buka menu utama'}
+        >
+          {sidebarOpen ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeftOpen className="h-5 w-5" />}
         </button>
         <h2 className="gradient-heading text-xl md:text-2xl font-black tracking-tight capitalize">{activeTab.replace('-', ' ')}</h2>
       </div>

@@ -66,6 +66,11 @@ export default function App() {
     return params.get('tab') === 'approvals' ? 'approvals' : 'dashboard';
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => safeLocalStorage.getItem('sidebar-collapsed') !== 'true');
+  const toggleSidebar = (open: boolean) => {
+    setSidebarOpen(open);
+    safeLocalStorage.setItem('sidebar-collapsed', open ? 'false' : 'true');
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [settingsTab, setSettingsTab] = useState('users'); // users, stock
   const [userModal, setUserModal] = useState<{ mode: 'add' | 'edit'; user?: any } | null>(null);
@@ -649,6 +654,7 @@ export default function App() {
           canSee={canSee}
           googleToken={googleToken}
           handleGoogleLogin={handleGoogleLogin}
+          collapsed={!sidebarOpen}
         />
 
         <MobileDrawer
@@ -669,6 +675,8 @@ export default function App() {
             isDarkMode={isDarkMode}
             setIsDarkMode={setIsDarkMode}
             setMobileMenuOpen={setMobileMenuOpen}
+            sidebarOpen={sidebarOpen}
+            setSidebarOpen={toggleSidebar}
             handleLogout={handleLogout}
           />
 
