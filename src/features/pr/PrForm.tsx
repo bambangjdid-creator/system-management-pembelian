@@ -55,33 +55,34 @@ export default function PrForm() {
   return (
     <>
 {activeTab === 'create-pr' && canSee('CREATE PR') && (
-  <motion.div key="form" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm max-w-2xl mx-auto">
-    <div className="mb-8 flex justify-between items-start">
+  <motion.div key="form" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: 'easeOut' }} className="w-full max-w-none min-w-0 overflow-hidden rounded-3xl border border-cyan-200/70 bg-gradient-to-br from-white/95 via-white/85 to-cyan-50/60 p-4 shadow-[0_18px_60px_-38px_rgba(6,182,212,0.55),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl transition-shadow duration-300 sm:p-6 lg:p-8 dark:border-cyan-900/60 dark:from-slate-900/95 dark:via-slate-900/85 dark:to-slate-950/80 dark:shadow-[0_18px_60px_-35px_rgba(34,211,238,0.28),inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <div className="mb-6 flex flex-col gap-4 border-b border-cyan-100 pb-5 sm:mb-8 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
       <div>
-        <h3 className="text-xl font-bold text-slate-900 uppercase">NEW PURCHASE REQUEST</h3>
-        <p className="text-xs text-slate-500 font-bold mt-1">NO PR: <span className="text-indigo-600">AUTO-GENERATED</span></p>
+        <p className="mb-1 text-[10px] font-black uppercase tracking-[0.22em] text-cyan-600 dark:text-cyan-300">Purchase · Request</p>
+        <h3 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl dark:text-white">NEW PURCHASE REQUEST</h3>
+        <p className="mt-1 text-xs font-bold text-slate-500">NO PR: <span className="text-purple-600 dark:text-purple-300">AUTO-GENERATED</span></p>
       </div>
-      <div className="text-right">
-        <p className="text-xs font-black text-slate-400 uppercase">Requester</p>
-        <p className="text-sm font-bold text-slate-800">{user.displayName}</p>
-        <p className="text-[10px] font-bold text-indigo-500">{user.division}</p>
+      <div className="w-fit rounded-2xl border border-purple-200/70 bg-white/70 px-4 py-3 shadow-[0_8px_24px_-18px_rgba(168,85,247,0.65)] sm:text-right dark:border-purple-900/60 dark:bg-slate-800/60">
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Requester</p>
+        <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{user.displayName}</p>
+        <p className="text-[10px] font-bold text-purple-600 dark:text-purple-300">{user.division}</p>
       </div>
     </div>
     
     <form onSubmit={handleSubmitPR} className="space-y-6">
       <div>
         <label className="block text-sm font-bold text-slate-700 mb-2">Supplier</label>
-        <select className="w-full px-4 py-3 rounded-xl border border-slate-200" value={prForm.supplier} onChange={e => setPrForm({...prForm, supplier: e.target.value})} required>
+        <select className="w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100" value={prForm.supplier} onChange={e => setPrForm({...prForm, supplier: e.target.value})} required>
           <option value="">Select Supplier</option>
           {suppliers.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
 
-      <div className="space-y-6 max-h-[500px] overflow-y-auto pr-2 pb-4">
+      <div className="space-y-4 pb-1">
         {prForm.items.map((item, index) => (
-          <div key={index} className="p-6 bg-slate-50 rounded-2xl border border-slate-200 relative group">
+          <div key={index} className="relative rounded-2xl border border-slate-200/80 bg-white/70 p-4 shadow-sm transition-all duration-200 hover:border-cyan-300/80 hover:shadow-[0_10px_30px_-24px_rgba(6,182,212,0.65)] sm:p-6 dark:border-slate-700/80 dark:bg-slate-800/45 dark:hover:border-cyan-800">
             {prForm.items.length > 1 && (
-              <button type="button" onClick={() => removeItem(index)} className="absolute -top-3 -right-3 w-8 h-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <button type="button" onClick={() => removeItem(index)} className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-white text-rose-600 shadow-sm transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:border-rose-900 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950/40">
                 <X className="w-4 h-4" />
               </button>
             )}

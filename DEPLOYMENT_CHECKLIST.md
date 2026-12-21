@@ -122,7 +122,16 @@ APP_BASE_URL=https://domain-production-anda
 ALLOWED_ORIGINS=https://domain-production-anda
 ```
 
-## 7. Smoke test setelah deploy
+## 7. Keamanan deployment — wajib dituntaskan
+
+- [ ] Isi `ALLOWED_ORIGINS` dengan origin aplikasi production yang persis (scheme + hostname), bukan wildcard. CORS akan menolak origin lain.
+- [ ] Jika memakai Telegram webhook, set `TELEGRAM_WEBHOOK_SECRET` acak minimal 32 karakter dan daftarkan webhook melalui endpoint admin `POST /api/telegram/setup-webhook` setelah login admin.
+- [ ] Pastikan akses PDF dilakukan dari aplikasi yang sudah login. Endpoint `/api/pdf/*` sekarang memerlukan session; jangan membagikan URL PDF sebagai tautan publik.
+- [ ] Login rate limit saat ini 10 request per 15 menit per IP per instance proses. Pada deployment multi-instance, pasang rate limiter terdistribusi (Redis/Upstash atau WAF Vercel) agar limit berlaku lintas instance.
+- [ ] Sebelum deploy, audit `npm audit` dan rencanakan upgrade paket yang rentan tanpa melakukan upgrade major tanpa pengujian.
+- [ ] Verifikasi backup spreadsheet, log audit, dan prosedur pemulihan. Operasi Spreadsheet belum menyediakan transaksi atomik/ID record stabil; jangan anggap write bersamaan aman.
+
+## 8. Smoke test setelah deploy
 
 - [ ] Login user biasa.
 - [ ] Login admin.
@@ -136,7 +145,7 @@ ALLOWED_ORIGINS=https://domain-production-anda
 - [ ] Cek Settings > Users tidak menampilkan password/hash.
 - [ ] Cek endpoint admin tidak bisa diakses tanpa session admin.
 
-## 8. Jangan commit file berikut
+## 9. Jangan commit file berikut
 
 Sudah ada di `.gitignore`, tetap pastikan tidak masuk commit:
 
